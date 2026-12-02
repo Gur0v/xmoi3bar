@@ -1,0 +1,60 @@
+cabal-version: 3.0
+name: xmoi3bar
+version: 0.1.0.0
+build-type: Simple
+license: BSD-2-Clause
+license-file: LICENSE
+extra-source-files: README.md, XMonad/Xmoi3bar.hs
+synopsis: An i3bar-compatible bar for xmonad
+
+flag x11-tests
+  description: Run integration tests on an empty X display
+  default: False
+  manual: True
+
+executable xmoi3bar
+  main-is: Main.hs
+  hs-source-dirs: src
+  other-modules: Protocol, Render, Status, Workspace
+  build-depends: base >= 4.18 && < 5, aeson, bytestring, text, X11, process, unix
+  pkgconfig-depends: pangocairo, x11, xrandr
+  extra-libraries: gobject-2.0
+  default-language: Haskell2010
+  ghc-options: -threaded
+
+test-suite protocol-test
+  type: exitcode-stdio-1.0
+  main-is: ProtocolTest.hs
+  hs-source-dirs: test, src
+  other-modules: Protocol, Workspace
+  build-depends: base >= 4.18 && < 5, aeson, bytestring, text
+  default-language: Haskell2010
+
+test-suite render-test
+  type: exitcode-stdio-1.0
+  main-is: RenderTest.hs
+  hs-source-dirs: test, src
+  other-modules: Render
+  build-depends: base >= 4.18 && < 5, aeson, bytestring, text
+  pkgconfig-depends: pangocairo
+  default-language: Haskell2010
+
+test-suite x11-test
+  type: exitcode-stdio-1.0
+  main-is: X11Test.hs
+  hs-source-dirs: test
+  build-depends: base >= 4.18 && < 5, aeson, bytestring, process, X11
+  build-tool-depends: xmoi3bar:xmoi3bar
+  default-language: Haskell2010
+  if !flag(x11-tests)
+    buildable: False
+
+test-suite status-test
+  type: exitcode-stdio-1.0
+  main-is: StatusTest.hs
+  hs-source-dirs: test, src
+  other-modules: Protocol, Render, Status
+  build-depends: base >= 4.18 && < 5, aeson, bytestring, text, process, unix
+  pkgconfig-depends: pangocairo
+  default-language: Haskell2010
+  ghc-options: -threaded
